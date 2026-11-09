@@ -1,0 +1,381 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Archivo SemiExpanded";
+  src: url("/assets/fonts/archivo-semiexpanded-v1.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+/* Digits use Archivo so every number shares one numeral style */
+@font-face {
+  font-family: "Bridge Numerals";
+  src: url("/assets/fonts/archivo-semiexpanded-v1.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/assets/fonts/atkinson-hyperlegible-next-v1.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Design tokens; defaults are cleared so utilities only come from this system */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+
+  /* Every text and background pair meets WCAG AA in both themes */
+  --color-paper: #f8f5ef;
+  --color-surface: #fffdf9;
+  --color-surface-sunken: #f0ebe2;
+  --color-surface-inverse: #1d2420;
+  --color-line: #e4ddd2;
+  --color-line-strong: #8c8478;
+
+  --color-ink: #1d2420;
+  --color-ink-soft: #535c56;
+  --color-ink-faint: #646c66;
+  --color-ink-inverse: #f8f5ef;
+
+  --color-accent: #0b6e4f;
+  --color-accent-hover: #095c42;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #dff0e7;
+  --color-accent-text: #0a5c43;
+
+  --color-success: var(--color-accent);
+  --color-success-soft: var(--color-accent-soft);
+  --color-success-text: var(--color-accent-text);
+  --color-warning: #b26b00;
+  --color-warning-soft: #fcefd4;
+  --color-warning-line: #e8c47e;
+  --color-warning-text: #734600;
+  --color-error: #c4321f;
+  --color-error-soft: #fbe7e4;
+  --color-error-line: #e9aaa1;
+  --color-error-text: #a1261a;
+  --color-neutral-dot: #8c8478;
+  --color-focus: #0b6e4f;
+  --color-scrim: rgb(17 23 20 / 0.45);
+
+  /* Shadows go through variables because Tailwind inlines shadow values, which would skip dark mode */
+  --shadow-card: var(--elevation-card);
+  --shadow-raised: var(--elevation-raised);
+
+  /* Type: Archivo for amounts and headings, Atkinson Hyperlegible Next for text */
+  --font-display: "Archivo SemiExpanded", "Arial", "Helvetica Neue", sans-serif;
+  --font-text:
+    "Bridge Numerals", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+
+  --text-xs: 0.8125rem; /* 13 */
+  --text-sm: 0.9375rem; /* 15 */
+  --text-md: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-title-sm: 1.25rem; /* 20 */
+  --text-title-md: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem); /* 24 to 28 */
+  --text-amount-lg: clamp(1.75rem, 1.5rem + 1vw, 2.25rem); /* 28 to 36 */
+  --text-amount-xl: clamp(2.5rem, 2rem + 2.2vw, 3.5rem); /* 40 to 56 */
+  --leading-tight: 1.15;
+  --leading-body: 1.5;
+  --tracking-tight: -0.02em;
+  --tracking-heading: -0.015em;
+  --tracking-code: 0.04em;
+
+  /* Radius by role: pill buttons and chips, lightly rounded inputs, soft cards */
+  --radius-small: 8px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+
+  /* Space stays on Tailwind's 4px scale (8px grid); these are layout roles */
+  --spacing-tap: 44px;
+  --spacing-bar: 64px;
+  --spacing-gutter: clamp(1rem, 5vw, 1.5rem);
+  --container-content: 30rem;
+  --container-wide: 40rem;
+  --container-shell: 64rem;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --animate-spinner: spin 0.9s linear infinite;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-ping-soft: ping-soft 1.6s var(--ease-out) infinite;
+  --animate-halo: halo 1.8s var(--ease-out) infinite;
+  --animate-halo-once: halo 700ms var(--ease-out) 1 forwards;
+  --animate-flow: flow 1.6s var(--ease-standard) infinite;
+  --animate-pop: pop 250ms var(--ease-out);
+  --animate-draw: draw 250ms 120ms var(--ease-out) forwards;
+  --animate-sheet-up: sheet-up 250ms var(--ease-out);
+  --animate-sheet-in: sheet-in 250ms var(--ease-out);
+  --animate-fade-in: fade-in 250ms var(--ease-out);
+  --animate-toast-in: toast-in 250ms var(--ease-out);
+  --animate-beat: beat 600ms var(--ease-out);
+  --animate-ring-once: ring 900ms var(--ease-out) forwards;
+  --animate-countdown: countdown linear forwards;
+  --animate-busy: busy 1.2s var(--ease-standard) infinite;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  @keyframes ping-soft {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @keyframes halo {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+  @keyframes flow {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.6);
+    }
+    70% {
+      transform: scale(1.12);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: scale(0.97);
+      opacity: 0;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+  @keyframes beat {
+    30% {
+      transform: scale(1.06);
+    }
+  }
+  @keyframes ring {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+  @keyframes countdown {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes busy {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-paper: #111714;
+    --color-surface: #18201c;
+    --color-surface-sunken: #222b26;
+    --color-surface-inverse: #f2efe9;
+    --color-line: #2c3631;
+    --color-line-strong: #76817a;
+
+    --color-ink: #f2efe9;
+    --color-ink-soft: #b4bcb6;
+    --color-ink-faint: #99a29b;
+    --color-ink-inverse: #111714;
+
+    --color-accent: #46c493;
+    --color-accent-hover: #5dd3a4;
+    --color-accent-ink: #0b1f16;
+    --color-accent-soft: #163628;
+    --color-accent-text: #6fd8ae;
+
+    --color-warning: #e9a93a;
+    --color-warning-soft: #33270f;
+    --color-warning-line: #6b5223;
+    --color-warning-text: #f4c870;
+    --color-error: #ff7a6b;
+    --color-error-soft: #3a1916;
+    --color-error-line: #6e3029;
+    --color-error-text: #ff9e92;
+    --color-neutral-dot: #76817a;
+    --color-focus: #6fd8ae;
+    --color-scrim: rgb(0 0 0 / 0.6);
+
+    --elevation-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+    --elevation-raised: 0 16px 48px -16px rgb(0 0 0 / 0.7);
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --elevation-card: 0 1px 2px rgb(29 36 32 / 0.05), 0 12px 32px -16px rgb(29 36 32 / 0.22);
+    --elevation-raised: 0 16px 48px -16px rgb(29 36 32 / 0.35);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-text);
+    font-size: var(--text-md);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    color: var(--color-accent-text);
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Headings take focus on navigation, so no ring */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The few styles utilities express badly */
+@layer components {
+  .skeleton {
+    display: block;
+    border-radius: var(--radius-small);
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-sunken) 0%,
+      color-mix(in srgb, var(--color-surface-sunken) 55%, var(--color-surface)) 50%,
+      var(--color-surface-sunken) 100%
+    );
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Big amounts shrink only when they won't fit; --fit-ems is set by lib/fit.ts */
+  .amount-fit-xl {
+    font-size: min(var(--text-amount-xl), calc((100cqi - 108px) / var(--fit-ems, 4)));
+  }
+
+  .amount-fit-lg {
+    font-size: min(var(--text-amount-lg), calc((100cqi - 108px) / var(--fit-ems, 4)));
+  }
+
+  /* Arrival: the check in the last marker draws itself in */
+  .check-draw path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: var(--animate-draw);
+  }
+}
