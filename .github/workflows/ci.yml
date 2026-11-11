@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-  # a newer push to the same branch cancels the run it replaces
+# a newer push to the same branch cancels the run it replaces
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
